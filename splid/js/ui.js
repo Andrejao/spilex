@@ -8,13 +8,12 @@
   const $ = (id) => document.getElementById(id);
   const fg = (f) => (f === 'Y' ? '#1A1A1A' : '#FFFFFF');
 
-  // Stier pr. mulighed: hvilke felter man klikker på, i rækkefølge
+  // Stier pr. mulighed: hvad man vælger, i rækkefølge (felter er tal, andre valg er tekst)
   function paths(o) {
     switch (o.k) {
-      case 'ATK': return [o.src != null ? [o.t, o.src] : [o.t]];
+      case 'ATK': return [o.src != null ? [o.t, 'e:' + o.e, o.src] : [o.t, 'e:' + o.e]];
       case 'PLACE': return [[o.c]];
-      case 'MOVE': return [[o.a, o.b]];
-      case 'SWAP': return [[o.a, o.b], [o.b, o.a]];
+      case 'MOVE': return [o.n === 1 ? [o.a, o.b] : [o.a, o.b, 'n2']];
       case 'BETRAY': return o.c != null ? [[o.c]] : [];
       default: return [];
     }
@@ -79,8 +78,8 @@
         };
         if (kind === 'roundEnd') this.showRoundEnd(data);
         this.render();
-        const target = kind === 'option' || kind === 'react' ? $('hint') : $('prompt');
-        if (target && kind !== 'roundEnd') target.scrollIntoView({ block: kind === 'option' || kind === 'react' ? 'start' : 'nearest', behavior: 'smooth' });
+        const target = kind === 'option' ? $('hint') : $('prompt');
+        if (target && kind !== 'roundEnd') target.scrollIntoView({ block: kind === 'option' ? 'start' : 'nearest', behavior: 'smooth' });
       });
     },
 
@@ -100,29 +99,29 @@
       const pd = this.pending, el = $('hint');
       let t = '';
       if (pd && pd.kind === 'option') t = this.instruction(pd.data, pd.prefix);
-      else if (pd && pd.kind === 'react') t = `${N(pd.data.f)} angriber ${C(pd.data.t)}. Vælg din reaktion nedenfor.`;
       el.hidden = !t;
       el.textContent = t;
     },
 
     renderStatus() {
       const g = this.game;
-      $('status').textContent = g.result ? 'Spillet er slut' : g.phase === 'end'
+      const k = g.controller(0);
+      $('status').textContent = g.result ? 'Spillet er slut' : (g.phase === 'end'
         ? `Runde ${g.round}/${S.ROUNDS} · rundeslut`
-        : `Runde ${g.round}/${S.ROUNDS} · omgang ${g.omgang || 1}/4`;
+        : `Runde ${g.round}/${S.ROUNDS} · omgang ${g.omgang || 1}/${S.HAND / 2}`) + (g.result ? '' : ` · Kronen: ${k ? N(k) : 'ingen'}`);
     },
 
     renderPlayers() {
       const g = this.game;
-      const now = g.basePoints();
-      const mult = S.roundMult(g.round);
+      const now = g.roundPoints();
+      const crown = g.controller(0);
       $('players').innerHTML = g.seating.map((f) => {
         const p = g.P[f];
         const pos = g.order.indexOf(f) + 1;
         const me = f === this.human;
         return `<div class="player${g.current === f ? ' active' : ''}${me ? ' me' : ''}" style="--c:${S.FINFO[f].color}">
-          <div class="pl-head">${S.sym(f, 16, S.FINFO[f].color)}<b>${me ? 'Dig' : N(f)}</b><span class="pl-pos" title="Plads i turordenen">${pos}.</span></div>
-          <div class="pl-score"><span>${p.score}</span><small title="Point du får nu, hvis runden sluttede">+${now[f] * mult}</small></div>
+          <div class="pl-head">${S.sym(f, 16, S.FINFO[f].color)}<b>${me ? 'Dig' : N(f)}</b>${crown === f ? '<span class="crown" title="Kontrollerer Kronen">♛</span>' : ''}<span class="pl-pos" title="Plads i turordenen">${pos}.</span></div>
+          <div class="pl-score"><span>${p.score}</span><small title="Point du får nu, hvis runden sluttede">+${now[f]}</small></div>
           <div class="pl-stats">
             <span title="Brikker i puljen">${S.icon('POOL', 14)}${p.pool}</span>
             <span title="Blodhævnsmarkører">${S.icon('BH', 14, '#8C1C1C')}${p.markers}</span>
@@ -133,42 +132,81 @@
     },
 
     boardMarks() {
-      const m = { legal: new Set(), sel: new Set(), target: new Set() };
+      const m = { legal: new Set(), sel: new Set() };
       const pd = this.pending;
-      if (!pd) return m;
-      if (pd.kind === 'option') {
+      if (pd && pd.kind === 'option') {
         const { next } = stepInfo(pd.data.opts, pd.prefix);
-        next.forEach((i) => m.legal.add(i));
-        pd.prefix.forEach((i) => m.sel.add(i));
-      } else if (pd.kind === 'react') {
-        m.target.add(pd.data.t);
-        pd.data.ch.support.forEach((i) => m.legal.add(i));
+        next.forEach((i) => { if (typeof i === 'number') m.legal.add(i); });
+        pd.prefix.forEach((i) => { if (typeof i === 'number') m.sel.add(i); });
       }
       return m;
+    },
+
+    symShape(f, cx, cy, r, color, stroke) {
+      const st = stroke ? ` stroke="${stroke}" stroke-width="1.5"` : '';
+      if (f === '*') {
+        const pts = [];
+        for (let k = 0; k < 10; k++) { const rr = k % 2 ? r * 0.45 : r * 1.15, a = -Math.PI / 2 + k * Math.PI / 5; pts.push((cx + rr * Math.cos(a)).toFixed(1) + ',' + (cy + rr * Math.sin(a)).toFixed(1)); }
+        return `<polygon points="${pts.join(' ')}" fill="#8A6500"${st}/>`;
+      }
+      if (f === 'Y') return `<polygon points="${cx},${cy - r} ${cx + r},${cy + r * 0.85} ${cx - r},${cy + r * 0.85}" fill="${color}"${st}/>`;
+      if (f === 'B') return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}"${st}/>`;
+      if (f === 'R') return `<rect x="${cx - r}" y="${cy - r}" width="${2 * r}" height="${2 * r}" fill="${color}"${st}/>`;
+      return `<path d="M${cx - r * 0.8} ${cy - r * 0.8}L${cx + r * 0.8} ${cy + r * 0.8}M${cx + r * 0.8} ${cy - r * 0.8}L${cx - r * 0.8} ${cy + r * 0.8}" stroke="${color}" stroke-width="${r * 0.7}" stroke-linecap="round"/>`;
     },
 
     renderBoard() {
       const g = this.game, m = this.boardMarks();
       const last = g.lastCells || new Set();
-      let h = '';
-      for (let i = 0; i < 16; i++) {
-        const c = g.board[i];
-        const kind = S.cellKind(i);
-        const pts = S.CITADELS.has(i) ? S.CITADEL_POINTS : 1;
-        const cls = ['cell', 'k-' + (kind === 'grænse' ? 'graense' : kind)];
+      let h = '<svg viewBox="0 0 600 600" role="group" aria-label="Spillebræt med 13 felter">';
+      for (const [a, b] of S.EDGES) {
+        const A = S.FIELDS[a], B = S.FIELDS[b];
+        h += `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" class="path-out"/>`;
+      }
+      for (const [a, b] of S.EDGES) {
+        const A = S.FIELDS[a], B = S.FIELDS[b];
+        h += `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" class="path-in"/>`;
+      }
+      for (let i = 0; i < S.NF; i++) {
+        const F = S.FIELDS[i];
+        const R = F.type === 'krone' ? 68 : F.type === 'citadel' ? 52 : 45;
+        const ctl = g.controller(i);
+        const cls = ['node', 't-' + (F.type === 'grænse' ? 'graense' : F.type)];
         if (m.legal.has(i)) cls.push('legal');
         if (m.sel.has(i)) cls.push('sel');
-        if (m.target.has(i)) cls.push('target');
         if (last.has(i)) cls.push('last');
-        let pieces = '';
-        if (c) {
-          const tok = `<span class="token" style="background:${S.FINFO[c.f].color}">${S.sym(c.f, 22, fg(c.f))}</span>`;
-          pieces = `<span class="stack n${c.n}">${tok}${c.n === 2 ? tok : ''}</span>`;
+        const fill = F.type === 'krone' ? '#F3E6B8' : F.type === 'citadel' ? '#E2DBC9' : '#FFFFFF';
+        const stroke = ctl ? S.FINFO[ctl].color : '#1A1A1A';
+        let label = `${F.n}, ${F.pts} point, symbol ${F.sym === '*' ? 'alle' : N(F.sym)}`;
+        const parts = g.factions.filter((f) => g.cnt(i, f) > 0).map((f) => `${g.cnt(i, f)} ${S.FINFO[f].adj}`);
+        label += parts.length ? ', ' + parts.join(', ') : ', tomt';
+        h += `<g class="${cls.join(' ')}" data-cell="${i}" role="button" aria-label="${esc(label)}"${m.legal.has(i) ? ' tabindex="0"' : ''}><title>${esc(label)}</title>`;
+        h += `<circle cx="${F.x}" cy="${F.y}" r="${R + 5}" class="halo"/>`;
+        h += `<circle cx="${F.x}" cy="${F.y}" r="${R}" fill="${fill}" stroke="${stroke}" stroke-width="${ctl ? 6 : 3}" class="body"/>`;
+        if (F.type === 'hjem') h += `<circle cx="${F.x}" cy="${F.y}" r="${R - 3}" fill="${S.FINFO[F.home].color}" opacity=".2"/>`;
+        // symbol og point
+        const sy = F.y - R * 0.6;
+        h += this.symShape(F.sym, F.x - 12, sy, 9, F.sym === '*' ? '' : S.FINFO[F.sym].color, '#1A1A1A');
+        h += `<text x="${F.x + 14}" y="${sy + 5}" class="pt">${F.pts}p</text>`;
+        // pladser og brikker
+        const cols = F.cap === 6 ? 3 : F.cap === 4 ? 2 : 3, rows = Math.ceil(F.cap / cols);
+        const sp = 27, y0 = F.y + 6 - ((rows - 1) * sp) / 2 + (rows === 1 ? 4 : 0);
+        const toks = [];
+        for (const f of g.factions) for (let k = 0; k < g.cnt(i, f); k++) toks.push(f);
+        for (let k = 0; k < F.cap; k++) {
+          const r = Math.floor(k / cols), c = k % cols;
+          const inRow = Math.min(cols, F.cap - r * cols);
+          const cx = F.x + (c - (inRow - 1) / 2) * sp, cy = y0 + r * sp;
+          if (toks[k]) {
+            const f = toks[k];
+            h += `<circle cx="${cx}" cy="${cy}" r="12" fill="${S.FINFO[f].color}" stroke="#1A1A1A" stroke-width="2"/>${this.symShape(f, cx, cy, 5, fg(f))}`;
+          } else {
+            h += `<circle cx="${cx}" cy="${cy}" r="11" class="slot"/>`;
+          }
         }
-        const label = `${C(i)}, ${kind}, ${pts} point` + (c ? `, ${N(c.f)} ${c.n === 2 ? 'fort' : 'enkeltbrik'}` : ', tomt');
-        h += `<button class="${cls.join(' ')}" data-cell="${i}" aria-label="${label}"${m.legal.has(i) ? '' : ' tabindex="-1"'}>
-          <span class="coord">${C(i)}</span><span class="pts">${pts}</span>${pieces}</button>`;
+        h += '</g>';
       }
+      h += '</svg>';
       $('board').innerHTML = h;
     },
 
@@ -185,7 +223,7 @@
       const o = this.game.offer, el = $('offer');
       if (!o) { el.innerHTML = ''; el.hidden = true; return; }
       el.hidden = false;
-      el.innerHTML = `<div class="offer-title">${N(o.from)} giver valget til ${N(o.to)}</div>
+      el.innerHTML = `<div class="offer-title">${o.paid ? `${N(o.from)} betaler 1 blodhævn og bestemmer, at ${N(o.to)} får det valgte kort` : `${N(o.from)} giver valget til ${N(o.to)}`}</div>
         <div class="offer-cards">${o.cards.map((c, i) => `<div class="offer-slot">${this.cardHTML(c, 'disabled', o.taken === i ? ' taken' : '')}
         <small>${o.taken == null ? '' : o.taken === i ? N(o.to) : N(o.from)}</small></div>`).join('')}</div>`;
     },
@@ -201,19 +239,27 @@
 
     instruction(d, prefix) {
       const kinds = new Set(d.opts.map((o) => o.k));
-      if (prefix.length === 0) {
-        if (d.note === 'exchange') return 'Vælg det felt, du angriber (kun fra dine egne brikker).';
-        if (kinds.has('ATK')) return 'Vælg det felt, du vil angribe.';
-        if (d.note === 'split') return 'Intet lovligt træk. Vælg et af dine forter, og flyt en brik ud.';
-        if (d.note === 'anywhere') return 'Intet lovligt træk. Placer en brik fra din pulje på et valgfrit tomt felt.';
-        if (kinds.has('ALLY') || kinds.has('BETRAY')) return kinds.has('BETRAY') ? 'Vælg en alliance, eller klik på et felt hos din allierede for at forråde og fjerne en brik.' : 'Vælg, hvem du indgår alliance med.';
-        if (kinds.has('SWAP') || (kinds.has('MOVE') && d.card.type === 'MAN')) return 'Vælg en enkeltbrik, du vil flytte eller bytte.';
-        if (kinds.has('MOVE')) return 'Din pulje er tom. Vælg en af dine brikker, du vil flytte.';
-        return 'Vælg et felt, hvor du placerer en brik.';
+      const last = prefix[prefix.length - 1];
+      if (kinds.has('ATK')) {
+        if (prefix.length === 0) return d.note === 'exchange' ? 'Vælg det felt, du angriber (kun fra felter, hvor du har en brik eller står ved siden af).' : 'Vælg det felt, du vil angribe.';
+        if (typeof last === 'string') return 'Vælg, hvilken brik du fjerner, hvis flere fraktioner står her.';
+        return 'Vælg, hvilken af dine brikker der rykker ind i feltet.';
       }
-      if (kinds.has('ATK')) return 'Feltet bliver tomt, og din pulje er tom. Vælg den brik, der rykker ind.';
-      if (kinds.has('SWAP')) return 'Vælg et tomt nabofelt for at flytte, eller en nabobrik for at bytte.';
-      return 'Vælg, hvor brikken skal hen.';
+      if (kinds.has('ALLY') || kinds.has('BETRAY')) return kinds.has('BETRAY') ? 'Vælg en alliance nedenfor, eller klik på et felt hos din allierede for at forråde og fjerne en brik.' : 'Vælg, hvem du indgår alliance med.';
+      if (kinds.has('MOVE')) {
+        if (prefix.length === 0) return d.card.type === 'MAN' ? 'Vælg et felt, du flytter brikker fra.' : 'Din pulje er tom. Vælg et felt, du flytter en brik fra.';
+        if (prefix.length === 1) return 'Vælg feltet, de skal flyttes til.';
+        return 'Vælg, hvor mange brikker du flytter.';
+      }
+      if (d.note === 'fallback') return 'Intet at angribe. Vælg et felt, hvor du placerer en brik i stedet.';
+      return 'Vælg et felt, hvor du placerer en brik.';
+    },
+
+    tokenLabel(t, d) {
+      if (t === 'n2') return 'Flyt 2 brikker';
+      if (typeof t === 'string' && t.startsWith('e:')) { const e = t.slice(2); return `${S.sym(e, 14, S.FINFO[e].color)} Fjern en ${S.FINFO[e].adj} brik`; }
+      void d;
+      return String(t);
     },
 
     renderPrompt() {
@@ -227,29 +273,37 @@
         return;
       }
       const d = pd.data;
+      const me = g.P[this.human];
       let h = '';
       switch (pd.kind) {
         case 'turn': {
+          const hand = me.hand;
           if (pd.sel.length < 2) {
             h = `<h3>Din tur</h3><p>Vælg 2 kort fra din hånd. En modstander tager det ene, du udfører det andet.</p>`;
-          } else {
+          } else if (!pd.opp) {
             h = `<h3>Hvem skal vælge?</h3><p>Den modstander, du udpeger, tager ét af kortene og udfører det først.</p>
               <div class="btns">${g.factions.filter((f) => f !== this.human).map((f) =>
                 `<button class="btn" data-act="opp:${f}" style="--c:${S.FINFO[f].color}">${S.sym(f, 14, S.FINFO[f].color)} ${N(f)} (${g.P[f].score} point)</button>`).join('')}</div>`;
+          } else {
+            const A = hand[pd.sel[0]], B = hand[pd.sel[1]];
+            h = `<h3>Hvem bestemmer kortet?</h3><p>Du har ${me.markers} blodhævn. For 1 blodhævn bestemmer du selv, hvilket kort ${N(pd.opp)} får.</p>
+              <div class="btns"><button class="btn ghost" data-act="give:none">Lad ${N(pd.opp)} vælge</button>
+              <button class="btn" data-act="give:0">${S.icon('BH', 14, '#fff')} ${N(pd.opp)} får ${esc(S.cardLabel(A))}</button>
+              <button class="btn" data-act="give:1">${S.icon('BH', 14, '#fff')} ${N(pd.opp)} får ${esc(S.cardLabel(B))}</button></div>`;
           }
           if (pd.sel.length) {
-            const hand = g.P[this.human].hand;
             h += `<ul class="card-help">${pd.sel.map((i) => `<li><b>${esc(S.cardLabel(hand[i]))}:</b> ${esc(S.cardText(hand[i]))}</li>`).join('')}</ul>
               <div class="btns"><button class="btn ghost" data-act="reset">Vælg kort igen</button></div>`;
           }
           break;
         }
         case 'pick':
-          h = `<h3>Du skal vælge</h3><p>${N(d.from)} har lagt to kort. Tag ét. ${N(d.from)} udfører det andet bagefter.</p>
+          h = `<h3>Du skal vælge</h3><p>${N(d.from)} har lagt to kort. Tag ét og udfør det først. ${N(d.from)} udfører det andet.</p>
             <div class="pick">${d.cards.map((c, i) => `<div>${this.cardHTML(c, `data-act="pick:${i}"`, ' big')}<small>${esc(S.cardText(c))}</small></div>`).join('')}</div>`;
           break;
         case 'option': {
-          const btnOpts = d.opts.map((o, i) => [o, i]).filter(([o]) => paths(o).length === 0);
+          const st = stepInfo(d.opts, pd.prefix);
+          const btnOpts = pd.prefix.length ? [] : d.opts.map((o, i) => [o, i]).filter(([o]) => paths(o).length === 0);
           h = `<h3>Du udfører ${esc(S.cardLabel(d.card))}</h3>${d.card.sym ? `<p class="muted">${esc(S.cardText(d.card))}</p>` : ''}
             <p><b>${this.instruction(d, pd.prefix)}</b></p>`;
           if (btnOpts.length) {
@@ -257,21 +311,18 @@
               ? `<button class="btn" data-act="opt:${i}">${S.sym(o.g, 14, S.FINFO[o.g].color)} Alliance med ${N(o.g)}</button>`
               : `<button class="btn" data-act="opt:${i}">Forråd ${N(o.g)} (ingen brik at fjerne)</button>`).join('')}</div>`;
           }
+          const toks = [...st.next].filter((x) => typeof x === 'string');
+          if (toks.length || (st.exact.length && st.next.size)) {
+            h += '<div class="btns">';
+            if (st.exact.length && st.next.size) h += `<button class="btn" data-act="exact">${st.exact[0].k === 'MOVE' ? 'Flyt 1 brik' : 'Bekræft'}</button>`;
+            h += toks.map((t) => `<button class="btn" data-act="tok:${t}">${this.tokenLabel(t, d)}</button>`).join('');
+            h += '</div>';
+          }
           if (pd.prefix.length) h += `<div class="btns"><button class="btn ghost" data-act="undo">Fortryd</button></div>`;
           break;
         }
-        case 'react': {
-          const ch = d.ch;
-          const mine = ch.defender === this.human;
-          h = `<h3>Angreb</h3><p>${N(d.f)} angriber ${C(d.t)}${mine ? ', dit felt' : ` (${N(ch.defender)})`}.</p><div class="btns">`;
-          if (ch.cancel) h += `<button class="btn" data-act="react:cancel">Annuller (betal 1 af dine ${g.P[this.human].markers} blodhævn)</button>`;
-          ch.support.forEach((c) => { h += `<button class="btn" data-act="react:sup:${c}">Nabostøtte fra ${C(c)}</button>`; });
-          h += `<button class="btn ghost" data-act="react:none">Gør ingenting</button></div>`;
-          if (ch.support.length) h += `<p class="muted">Nabostøtte: din brik tager slaget og går tilbage i din pulje. Du får 1 blodhævn.</p>`;
-          break;
-        }
         case 'exchange':
-          h = `<h3>Blodhævnsveksling</h3><p>Du har ${g.P[this.human].markers} blodhævn. Vil du betale 2 for et angreb, der ikke kan annulleres?</p>
+          h = `<h3>Blodhævnsveksling</h3><p>Du har ${me.markers} blodhævn. Vil du betale 2 for et ekstra angreb?</p>
             <div class="btns"><button class="btn" data-act="ex:yes">Ja, angrib</button><button class="btn ghost" data-act="ex:no">Nej</button></div>`;
           break;
         case 'roundEnd':
@@ -282,6 +333,17 @@
     },
 
     // ---------- klik ----------
+    advance(pd, tok) {
+      pd.prefix.push(tok);
+      for (;;) {
+        const st = stepInfo(pd.data.opts, pd.prefix);
+        if (st.exact.length === 1 && !st.next.size) return pd.resolve(st.exact[0]);
+        if (!st.exact.length && st.next.size === 1) { pd.prefix.push([...st.next][0]); continue; }
+        break;
+      }
+      this.render();
+    },
+
     handleClick(e) {
       const pd = this.pending;
       const cellEl = e.target.closest('[data-cell]');
@@ -293,17 +355,24 @@
         if (a === 'setup') { this.onSetup && this.onSetup(); return; }
         if (!pd) return;
         if (a === 'continue' && pd.kind === 'roundEnd') return pd.resolve(true);
-        if (pd.kind === 'turn' && a === 'reset') { pd.sel = []; return this.render(); }
-        if (pd.kind === 'turn' && a.startsWith('opp:') && pd.sel.length === 2) {
-          return pd.resolve({ a: pd.sel[0], b: pd.sel[1], opp: a.slice(4) });
+        if (pd.kind === 'turn') {
+          if (a === 'reset') { pd.sel = []; pd.opp = null; return this.render(); }
+          if (a.startsWith('opp:') && pd.sel.length === 2) {
+            pd.opp = a.slice(4);
+            if (this.game.P[this.human].markers > 0) return this.render();
+            return pd.resolve({ a: pd.sel[0], b: pd.sel[1], opp: pd.opp, give: null });
+          }
+          if (a.startsWith('give:') && pd.opp) {
+            const v = a.slice(5);
+            return pd.resolve({ a: pd.sel[0], b: pd.sel[1], opp: pd.opp, give: v === 'none' ? null : Number(v) });
+          }
         }
         if (pd.kind === 'pick' && a.startsWith('pick:')) return pd.resolve(Number(a.slice(5)));
-        if (pd.kind === 'option' && a.startsWith('opt:')) return pd.resolve(pd.data.opts[Number(a.slice(4))]);
-        if (pd.kind === 'option' && a === 'undo') { pd.prefix.pop(); return this.render(); }
-        if (pd.kind === 'react') {
-          if (a === 'react:cancel') return pd.resolve('cancel');
-          if (a === 'react:none') return pd.resolve(null);
-          if (a.startsWith('react:sup:')) return pd.resolve({ support: Number(a.slice(10)) });
+        if (pd.kind === 'option') {
+          if (a.startsWith('opt:')) return pd.resolve(pd.data.opts[Number(a.slice(4))]);
+          if (a === 'undo') { pd.prefix.pop(); while (pd.prefix.length && typeof pd.prefix[pd.prefix.length - 1] === 'string') pd.prefix.pop(); return this.render(); }
+          if (a === 'exact') return pd.resolve(stepInfo(pd.data.opts, pd.prefix).exact[0]);
+          if (a.startsWith('tok:')) return this.advance(pd, a.slice(4));
         }
         if (pd.kind === 'exchange') return pd.resolve(a === 'ex:yes');
         return;
@@ -312,24 +381,17 @@
       if (cardEl && pd.kind === 'turn') {
         const i = Number(cardEl.dataset.card);
         const at = pd.sel.indexOf(i);
+        pd.opp = null;
         if (at >= 0) pd.sel.splice(at, 1);
         else if (pd.sel.length < 2) pd.sel.push(i);
         else pd.sel = [pd.sel[1], i];
         return this.render();
       }
-      if (cellEl) {
+      if (cellEl && pd.kind === 'option') {
         const i = Number(cellEl.dataset.cell);
-        if (pd.kind === 'react') {
-          if (pd.data.ch.support.includes(i)) pd.resolve({ support: i });
-          return;
-        }
-        if (pd.kind !== 'option') return;
         const { next } = stepInfo(pd.data.opts, pd.prefix);
         if (!next.has(i)) return;
-        pd.prefix.push(i);
-        const st = stepInfo(pd.data.opts, pd.prefix);
-        if (st.exact.length && !st.next.size) return pd.resolve(st.exact[0]);
-        this.render();
+        this.advance(pd, i);
       }
     },
 
@@ -362,21 +424,20 @@
     showRoundEnd(d) {
       const g = this.game;
       const last = d.round === S.ROUNDS;
+      const crown = d.crown ? `${N(d.crown)} kontrollerer Kronen og starter næste runde.` : 'Ingen kontrollerer Kronen.';
       this.showModal(`<h2>Runde ${d.round} er slut</h2>${this.scoreTable(d.pts)}
-        ${last ? '' : `<p>Turorden i runde ${d.round + 1}: ${g.order.map(N).join(', ')}.${d.round + 1 === S.ROUNDS ? ' <b>Næste runde giver dobbelt point.</b>' : ''}</p>`}
+        ${last ? '' : `<p>${crown}</p><p>Turorden i runde ${d.round + 1}: ${(d.next || g.order).map(N).join(', ')}.${d.round + 1 === S.ROUNDS ? ' <b>Næste runde giver dobbelt point.</b>' : ''}</p>`}
         <div class="btns"><button class="btn" data-act="continue">${last ? 'Se resultatet' : 'Næste runde'}</button></div>`);
     },
 
     showGameOver(res) {
-      const g = this.game;
       const youWon = res.winners.includes(this.human);
       const title = res.winners.length > 1
         ? `Delt sejr: ${res.winners.map(N).join(' og ')}`
         : youWon ? 'Du vandt' : `${N(res.winners[0])} vandt`;
-      const tb = res.tieOnPoints && res.winners.length === 1 ? '<p class="muted">Pointlighed, afgjort på citadeller, forter eller blodhævn.</p>' : '';
+      const tb = res.tieOnPoints && res.winners.length === 1 ? '<p class="muted">Lige point. Afgjort på flest kontrollerede felter, derefter flest brikker på brættet.</p>' : '';
       this.showModal(`<h2>${title}</h2>${this.scoreTable()}${tb}
         <div class="btns"><button class="btn" data-act="again">Spil igen</button><button class="btn ghost" data-act="setup">Ny opsætning</button></div>`);
-      void g;
     },
   };
 

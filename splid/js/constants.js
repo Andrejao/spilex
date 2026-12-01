@@ -3,45 +3,68 @@
   'use strict';
   const S = (globalThis.SPLID = globalThis.SPLID || {});
 
-  S.FACTIONS = ['Y', 'B', 'R', 'G'];
+  // ---------- Bræt: 13 felter forbundet af stier ----------
+  // Rækkefølge med uret fra nordvest: Gul, Blå, Grøn, Rød
+  S.FACTIONS = ['Y', 'B', 'G', 'R'];
+  const NEXT = { Y: 'B', B: 'G', G: 'R', R: 'Y' };
+  const OPP = { Y: 'G', B: 'R', G: 'Y', R: 'B' };
+  const T = { krone: 'Kronen', citadel: 'Citadel', hjem: 'Hjem', grænse: 'Grænse' };
+  S.CROWN_PTS = 4; S.CROWN_CAP = 6;
+  S.CITADEL_POINTS = 3; S.CITADEL_CAP = 4;
+  S.HOME_PTS = 1; S.HOME_CAP = 3;
+  S.BORDER_POINTS = 2; S.BORDER_CAP = 3;
+  S.FIELDS = [
+    { n: 'Kronen', sym: '*', pts: S.CROWN_PTS, cap: S.CROWN_CAP, type: 'krone', x: 300, y: 300 },
+    { n: 'Citadel NV', sym: NEXT.Y, pts: S.CITADEL_POINTS, cap: S.CITADEL_CAP, type: 'citadel', home: 'Y', x: 185, y: 185 },
+    { n: 'Citadel NØ', sym: NEXT.B, pts: S.CITADEL_POINTS, cap: S.CITADEL_CAP, type: 'citadel', home: 'B', x: 415, y: 185 },
+    { n: 'Citadel SØ', sym: NEXT.G, pts: S.CITADEL_POINTS, cap: S.CITADEL_CAP, type: 'citadel', home: 'G', x: 415, y: 415 },
+    { n: 'Citadel SV', sym: NEXT.R, pts: S.CITADEL_POINTS, cap: S.CITADEL_CAP, type: 'citadel', home: 'R', x: 185, y: 415 },
+    { n: 'Hjem Gul', sym: 'Y', pts: S.HOME_PTS, cap: S.HOME_CAP, type: 'hjem', home: 'Y', x: 62, y: 62 },
+    { n: 'Hjem Blå', sym: 'B', pts: S.HOME_PTS, cap: S.HOME_CAP, type: 'hjem', home: 'B', x: 538, y: 62 },
+    { n: 'Hjem Grøn', sym: 'G', pts: S.HOME_PTS, cap: S.HOME_CAP, type: 'hjem', home: 'G', x: 538, y: 538 },
+    { n: 'Hjem Rød', sym: 'R', pts: S.HOME_PTS, cap: S.HOME_CAP, type: 'hjem', home: 'R', x: 62, y: 538 },
+    { n: 'Grænse N', sym: OPP.Y, pts: S.BORDER_POINTS, cap: S.BORDER_CAP, type: 'grænse', x: 300, y: 62 },
+    { n: 'Grænse Ø', sym: OPP.B, pts: S.BORDER_POINTS, cap: S.BORDER_CAP, type: 'grænse', x: 538, y: 300 },
+    { n: 'Grænse S', sym: OPP.G, pts: S.BORDER_POINTS, cap: S.BORDER_CAP, type: 'grænse', x: 300, y: 538 },
+    { n: 'Grænse V', sym: OPP.R, pts: S.BORDER_POINTS, cap: S.BORDER_CAP, type: 'grænse', x: 62, y: 300 },
+  ];
+  S.EDGES = [
+    [0, 1], [0, 2], [0, 3], [0, 4], [0, 9], [0, 10], [0, 11], [0, 12],
+    [5, 1], [5, 9], [9, 2],
+    [6, 2], [6, 10], [10, 3],
+    [7, 3], [7, 11], [11, 4],
+    [8, 4], [8, 12], [12, 1],
+  ];
+  S.NF = S.FIELDS.length;
+  S.NB = S.FIELDS.map(() => []);
+  for (const [a, b] of S.EDGES) { S.NB[a].push(b); S.NB[b].push(a); }
+  S.HOME = { Y: 5, B: 6, G: 7, R: 8 };
+  S.OWNCIT = { Y: 1, B: 2, G: 3, R: 4 };
+  S.cellName = (i) => S.FIELDS[i].n;
+  S.cellKind = (i) => S.FIELDS[i].type;
+  void T;
+
   S.FINFO = {
     Y: { name: 'Gul', adj: 'gul', color: '#D29A00', dark: '#8A6500' },
     B: { name: 'Blå', adj: 'blå', color: '#2563B0', dark: '#1A447A' },
-    R: { name: 'Rød', adj: 'rød', color: '#C8352E', dark: '#8C241F' },
     G: { name: 'Grøn', adj: 'grøn', color: '#2E8B57', dark: '#1F5F3B' },
+    R: { name: 'Rød', adj: 'rød', color: '#C8352E', dark: '#8C241F' },
   };
-  // Startfelter: hjørne og citadel diagonalt ved siden af
-  S.START = { Y: [0, 5], B: [3, 6], R: [12, 9], G: [15, 10] };
-
-  S.CORNERS = new Set([0, 3, 12, 15]);
-  S.CITADELS = new Set([5, 6, 9, 10]);
-  S.NB = [];
-  for (let i = 0; i < 16; i++) {
-    const r = i >> 2, c = i & 3, n = [];
-    if (r > 0) n.push(i - 4);
-    if (r < 3) n.push(i + 4);
-    if (c > 0) n.push(i - 1);
-    if (c < 3) n.push(i + 1);
-    S.NB.push(n);
-  }
-  S.cellName = (i) => 'ABCD'[i >> 2] + ((i & 3) + 1);
-  S.cellKind = (i) => (S.CITADELS.has(i) ? 'citadel' : S.CORNERS.has(i) ? 'bastion' : 'grænse');
 
   S.TYPES = { ATK: 'Angreb', FORT: 'Befæst', MAN: 'Manøvre', ALLY: 'Alliancestød' };
+  // Kort pr. fraktion: 2 angreb, 3 befæst, 2 manøvre, 1 alliancestød
+  S.DECK_MIX = { ATK: 2, FORT: 3, MAN: 2, ALLY: 1 };
   S.DECK = [];
   for (const f of S.FACTIONS) {
-    for (const t of ['ATK', 'ATK', 'ATK', 'FORT', 'FORT', 'MAN', 'MAN', 'ALLY']) {
-      S.DECK.push({ sym: f, type: t });
-    }
+    for (const t of Object.keys(S.DECK_MIX)) for (let k = 0; k < S.DECK_MIX[t]; k++) S.DECK.push({ sym: f, type: t });
   }
+  S.HAND = 8;
 
-  S.PIECES = 6;
+  S.PIECES = 8;
   S.MARKERS = 20;
   S.ROUNDS = 4;
-  S.TRACK = 52; // pointspor 0–51
-  S.CITADEL_POINTS = 3;
+  S.CROWN_BONUS = 0; // Kronen giver kun første tur i næste runde
   S.LAST_ROUND_MULT = 2;
-
   S.roundMult = (round) => (round === S.ROUNDS ? S.LAST_ROUND_MULT : 1);
 
   // ---------- SVG ----------
@@ -67,12 +90,12 @@
   };
 
   S.cardText = (card) => {
-    const a = S.FINFO[card.sym].adj;
+    const a = S.FINFO[card.sym].name;
     switch (card.type) {
-      case 'ATK': return `Angrib et felt, som en anden spiller kontrollerer, ved siden af din brik eller en ${a} brik. Fjern 1 brik. Blev feltet tomt: placer din brik. Intet mål: Befæst.`;
-      case 'FORT': return `Placer 1 brik fra din pulje på dit eget enkeltfelt (fort) eller på et tomt felt ved siden af din brik eller en ${a} brik.`;
-      case 'MAN': return `Flyt 1 enkeltbrik (din eller ${a}) til et tomt nabofelt, eller byt 2 enkeltbrikker på nabofelter (mindst én din eller ${a}).`;
-      default: return `Indgå alliance med ${S.FINFO[card.sym].name} (eget symbol eller ubrugt fraktion: valgfri modstander), eller begå forræderi mod din allierede.`;
+      case 'ATK': return `Vælg et felt med symbolet ${a} (Kronen tæller altid), hvor en anden spiller har brikker, og hvor du har en brik eller står ved siden af. Fjern 1 af hans brikker (han får 1 blodhævn), og du får 1 point. Står du ikke selv i feltet, rykker en brik ind fra nabofeltet. Intet mål: Befæst.`;
+      case 'FORT': return `Placer 1 brik fra din pulje i et ledigt felt med symbolet ${a} (Kronen tæller altid), hvor du har en brik eller står ved siden af. Er din pulje tom: flyt 1 brik et felt.`;
+      case 'MAN': return `Flyt op til 2 af dine brikker fra ét felt til et nabofelt med plads. Feltet, du flytter fra eller til, skal have symbolet ${a} (Kronen tæller altid).`;
+      default: return `Indgå alliance med ${a} (har du selv kortets symbol: valgfri modstander), eller forråd din allierede: fjern 1 af hans brikker, få 1 point og afslut alliancen.`;
     }
   };
 })();
