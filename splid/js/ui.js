@@ -142,82 +142,12 @@
       return m;
     },
 
-    symShape(f, cx, cy, r, color, stroke) {
-      const st = stroke ? ` stroke="${stroke}" stroke-width="1.5"` : '';
-      if (f === '*') {
-        const pts = [];
-        for (let k = 0; k < 10; k++) { const rr = k % 2 ? r * 0.45 : r * 1.15, a = -Math.PI / 2 + k * Math.PI / 5; pts.push((cx + rr * Math.cos(a)).toFixed(1) + ',' + (cy + rr * Math.sin(a)).toFixed(1)); }
-        return `<polygon points="${pts.join(' ')}" fill="#8A6500"${st}/>`;
-      }
-      if (f === 'Y') return `<polygon points="${cx},${cy - r} ${cx + r},${cy + r * 0.85} ${cx - r},${cy + r * 0.85}" fill="${color}"${st}/>`;
-      if (f === 'B') return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}"${st}/>`;
-      if (f === 'R') return `<rect x="${cx - r}" y="${cy - r}" width="${2 * r}" height="${2 * r}" fill="${color}"${st}/>`;
-      return `<path d="M${cx - r * 0.8} ${cy - r * 0.8}L${cx + r * 0.8} ${cy + r * 0.8}M${cx + r * 0.8} ${cy - r * 0.8}L${cx - r * 0.8} ${cy + r * 0.8}" stroke="${color}" stroke-width="${r * 0.7}" stroke-linecap="round"/>`;
-    },
-
     renderBoard() {
       const g = this.game, m = this.boardMarks();
-      const last = g.lastCells || new Set();
-      let h = '<svg viewBox="0 0 600 600" role="group" aria-label="Spillebræt med 13 felter">';
-      for (const [a, b] of S.EDGES) {
-        const A = S.FIELDS[a], B = S.FIELDS[b];
-        h += `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" class="path-out"/>`;
-      }
-      for (const [a, b] of S.EDGES) {
-        const A = S.FIELDS[a], B = S.FIELDS[b];
-        h += `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" class="path-in"/>`;
-      }
-      for (let i = 0; i < S.NF; i++) {
-        const F = S.FIELDS[i];
-        const R = F.type === 'krone' ? 68 : F.type === 'citadel' ? 52 : 45;
-        const ctl = g.controller(i);
-        const cls = ['node', 't-' + (F.type === 'grænse' ? 'graense' : F.type)];
-        if (m.legal.has(i)) cls.push('legal');
-        if (m.sel.has(i)) cls.push('sel');
-        if (last.has(i)) cls.push('last');
-        const fill = F.type === 'krone' ? '#F3E6B8' : F.type === 'citadel' ? '#E2DBC9' : '#FFFFFF';
-        const stroke = ctl ? S.FINFO[ctl].color : '#1A1A1A';
-        let label = `${F.n}, ${F.pts} point, symbol ${F.sym === '*' ? 'alle' : N(F.sym)}`;
-        const parts = g.factions.filter((f) => g.cnt(i, f) > 0).map((f) => `${g.cnt(i, f)} ${S.FINFO[f].adj}`);
-        label += parts.length ? ', ' + parts.join(', ') : ', tomt';
-        h += `<g class="${cls.join(' ')}" data-cell="${i}" role="button" aria-label="${esc(label)}"${m.legal.has(i) ? ' tabindex="0"' : ''}><title>${esc(label)}</title>`;
-        h += `<circle cx="${F.x}" cy="${F.y}" r="${R + 5}" class="halo"/>`;
-        h += `<circle cx="${F.x}" cy="${F.y}" r="${R}" fill="${fill}" stroke="${stroke}" stroke-width="${ctl ? 6 : 3}" class="body"/>`;
-        if (F.type === 'hjem') h += `<circle cx="${F.x}" cy="${F.y}" r="${R - 3}" fill="${S.FINFO[F.home].color}" opacity=".2"/>`;
-        // symbol og point
-        const sy = F.y - R * 0.6;
-        h += this.symShape(F.sym, F.x - 12, sy, 9, F.sym === '*' ? '' : S.FINFO[F.sym].color, '#1A1A1A');
-        h += `<text x="${F.x + 14}" y="${sy + 5}" class="pt">${F.pts}p</text>`;
-        // pladser og brikker
-        const cols = F.cap === 6 ? 3 : F.cap === 4 ? 2 : 3, rows = Math.ceil(F.cap / cols);
-        const sp = 27, y0 = F.y + 6 - ((rows - 1) * sp) / 2 + (rows === 1 ? 4 : 0);
-        const toks = [];
-        for (const f of g.factions) for (let k = 0; k < g.cnt(i, f); k++) toks.push(f);
-        for (let k = 0; k < F.cap; k++) {
-          const r = Math.floor(k / cols), c = k % cols;
-          const inRow = Math.min(cols, F.cap - r * cols);
-          const cx = F.x + (c - (inRow - 1) / 2) * sp, cy = y0 + r * sp;
-          if (toks[k]) {
-            const f = toks[k];
-            h += `<circle cx="${cx}" cy="${cy}" r="12" fill="${S.FINFO[f].color}" stroke="#1A1A1A" stroke-width="2"/>${this.symShape(f, cx, cy, 5, fg(f))}`;
-          } else {
-            h += `<circle cx="${cx}" cy="${cy}" r="11" class="slot"/>`;
-          }
-        }
-        h += '</g>';
-      }
-      h += '</svg>';
-      $('board').innerHTML = h;
+      $('board').innerHTML = S.View.boardSVG(g, { legal: m.legal, sel: m.sel, last: g.lastCells || new Set(), interactive: true });
     },
 
-    cardHTML(card, attrs, extra) {
-      const f = card.sym;
-      const col = f ? S.FINFO[f].color : '#5A1414';
-      return `<button class="card${extra || ''}" style="--c:${col};--fg:${f ? fg(f) : '#FFF'}" ${attrs || ''} title="${esc(f ? S.cardText(card) : '')}">
-        <span class="card-band">${f ? S.sym(f, 14, f ? fg(f) : '#FFF') : ''}<span>${f ? N(f) : 'Blodhævn'}</span></span>
-        <span class="card-icon">${S.icon(card.type, 30, '#1A1A1A', 1.8)}</span>
-        <span class="card-name">${card.type === 'ALLY' ? 'Alliance&shy;stød' : S.TYPES[card.type]}</span></button>`;
-    },
+    cardHTML(card, attrs, extra) { return S.View.cardHTML(card, attrs, extra); },
 
     renderOffer() {
       const o = this.game.offer, el = $('offer');

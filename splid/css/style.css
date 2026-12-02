@@ -6,7 +6,7 @@
   --muted: #5C5C5C;
   --line: #D8D2C4;
   --accent: #1F4E8C;
-  --legal: #1F6FD1;
+  --legal: #8A3FFC;
   --sel: #E07B00;
   --target: #C8352E;
   --radius: 10px;
@@ -143,3 +143,14 @@ legend { font-weight: 700; margin-bottom: 6px; }
 .score-table { width: 100%; border-collapse: collapse; margin: 8px 0; }
 .score-table th, .score-table td { border-bottom: 1px solid var(--line); padding: 6px 4px; text-align: left; }
 .score-table td:not(:first-child), .score-table th:not(:first-child) { text-align: right; }
+
+/* pile, mærker og kryds til regelillustrationer (bruges også i spillet) */
+.arrow .a-out, .arrow .a-out-h { stroke: #fff; stroke-width: 15; stroke-linecap: round; stroke-linejoin: round; fill: #fff; }
+.arrow .a-in { stroke-width: 8; stroke-linecap: round; }
+.arrow.atk .a-in { stroke: var(--target); } .arrow.atk .a-in-h { fill: var(--target); }
+.arrow.move .a-in { stroke: var(--sel); } .arrow.move .a-in-h { fill: var(--sel); }
+.arrow .a-lab { fill: #fff; stroke: #1A1A1A; stroke-width: 2.5; }
+.arrow .a-txt { font: 700 17px var(--head); fill: #1A1A1A; }
+.tag circle { fill: #1A1A1A; stroke: #fff; stroke-width: 2; }
+.tag text { font: 700 18px var(--head); fill: #fff; }
+.xmark { stroke: var(--target); stroke-width: 6; stroke-linecap: round; }

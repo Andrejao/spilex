@@ -40,6 +40,10 @@ Tal står øverst i `js/constants.js`:
 
 Brættets felter, placering og stier står i `S.FIELDS` og `S.EDGES`. Selve handlingerne (angreb, befæst, manøvre, alliance, rundeslut, tiebreak) står i `js/engine.js`. Hvis du ændrer reglerne der, skal `regler.html` rettes tilsvarende.
 
+## Regelsidens illustrationer
+
+`regler.html` tegner sine illustrationer med spillets egen tegnekode (`js/view.js`) og regner eksemplerne ud med spillets egen regelmotor (`js/engine.js`). Figurerne er defineret i `js/regler-figs.js` og sættes ind med `<div data-fig="navn"></div>`. Ændrer du en regel eller et tal, ændrer figurerne sig med. Et eksempel, der ikke længere er lovligt, bliver ikke vist, og fejlen står i browserens konsol.
+
 ## Test uden browser
 
 Motoren kan køre uden skærm. Se `S.Game` i `js/engine.js`: opret et spil med `AIController` på alle pladser og kald `play()`.

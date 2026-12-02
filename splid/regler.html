@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SPLID – regler</title>
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/regler.css">
 <style>
 .rules { max-width: 760px; margin: 0 auto; padding: 20px 16px 60px; background: var(--paper); }
 .rules h1 { font-size: 56px; letter-spacing: 3px; margin: 0; }
@@ -41,6 +42,7 @@
 <tr><td>Grænse</td><td>4</td><td>3</td><td>2</td><td>modsatte fraktions symbol</td></tr>
 <tr><td>Hjem</td><td>4</td><td>3</td><td>1</td><td>fraktionens eget symbol</td></tr>
 </tbody></table>
+<div data-fig="overview"></div>
 <ul>
 <li><strong>Stier:</strong> To felter, der er forbundet af en streg, er nabofelter. Kronen har 8 nabofelter (alle citadeller og grænsefelter). Hjemfelter har 2.</li>
 <li><strong>Plads:</strong> Der må stå højst så mange brikker på et felt, som feltet har pladser. Brikker fra flere fraktioner må stå på samme felt.</li>
@@ -48,14 +50,17 @@
 <li><strong>Symbol:</strong> Et kort virker kun på et felt med kortets symbol. Kronen virker for alle kort.</li>
 </ul>
 
+<div data-fig="neighbors"></div>
+<div data-fig="control"></div>
+<div data-fig="symbols"></div>
 <h2>3. Opstilling</h2>
 <ul>
 <li>Hver spiller får 2 brikker i sit hjemfelt og 1 brik i sit citadel (det citadel, der ligger ved siden af hjemmet). Resten af de 8 brikker ligger i spillerens pulje.</li>
 <li>Blodhævnsmarkørerne ligger i en fælles bunke. Er bunken tom, får man ingen markør.</li>
 <li>Startspilleren bestemmes tilfældigt. Der spilles med uret.</li>
-<li><strong>Ingen effekt:</strong> Kan et kort ikke udføres, har det ingen virkning.</li>
 </ul>
 
+<div data-fig="setup"></div>
 <h2>4. Spillets gang</h2>
 <p>Spillet har 4 runder. I hver runde får hver spiller 8 kort. Hver runde har 4 omgange, og i hver omgang har hver spiller én tur.</p>
 
@@ -67,7 +72,10 @@
 </ol>
 <p><strong>Blodhævn:</strong> Betal 1 blodhævnsmarkør, så vælger du selv, hvilket af de to kort modstanderen får.</p>
 
+<div data-fig="turn"></div>
+<div data-fig="fullturn"></div>
 <h2>5. Kort</h2>
+<p><strong>Ingen effekt:</strong> Kan et kort ikke udføres, har det ingen virkning.</p>
 <h3>⚔ Angreb</h3>
 <ul>
 <li>Vælg et felt med kortets symbol, hvor en anden spiller har brikker, og hvor du enten har en brik eller står ved siden af.</li>
@@ -76,17 +84,22 @@
 <li>Du kan ikke angribe din allierede.</li>
 <li>Findes der intet mål, udfører du Befæst i stedet.</li>
 </ul>
+<div data-fig="attack1"></div>
+<div data-fig="attack2"></div>
 <h3>⛨ Befæst</h3>
 <ul>
 <li>Placer 1 brik fra din pulje på et felt med kortets symbol, hvor der er plads, og hvor du har en brik eller står ved siden af.</li>
 <li>Er din pulje tom: flyt 1 af dine brikker til et nabofelt med kortets symbol, hvor der er plads.</li>
 <li>Har du ingen brikker på brættet: placer 1 brik på et valgfrit hjem- eller grænsefelt med plads.</li>
 </ul>
+<div data-fig="fort1"></div>
+<div data-fig="fort2"></div>
 <h3>⇄ Manøvre</h3>
 <ul>
 <li>Flyt op til 2 af dine brikker fra ét felt til et nabofelt med plads.</li>
 <li>Feltet, du flytter fra eller til, skal have kortets symbol.</li>
 </ul>
+<div data-fig="manoeuvre"></div>
 <h3>↯ Alliancestød</h3>
 <ul>
 <li>Indgå alliance med den fraktion, der står på kortet. Har du selv kortets symbol, vælger du en modstander.</li>
@@ -95,6 +108,8 @@
 <li><strong>Forræderi:</strong> Du kan i stedet forråde din allierede: fjern 1 af hans brikker, få 1 point, giv ham 1 blodhævnsmarkør og afslut alliancen. Har han ingen brikker på brættet, afslutter du blot alliancen.</li>
 </ul>
 
+<div data-fig="alliance"></div>
+<div data-fig="betray"></div>
 <h2>6. Blodhævn</h2>
 <ul>
 <li>Du får 1 markør, hver gang en brik af din fraktion bliver fjernet af et angreb eller forræderi.</li>
@@ -103,6 +118,7 @@
 <li>Brugte markører går tilbage i bunken.</li>
 </ul>
 
+<div data-fig="blood"></div>
 <h2>7. Rundeslut</h2>
 <ol>
 <li>Spillere med mindst 2 markører kan veksle til et angreb, i turorden.</li>
@@ -111,12 +127,15 @@
 <li>Kort og hænder deles ud igen.</li>
 </ol>
 
+<div data-fig="score"></div>
+<div data-fig="order"></div>
 <h2>8. Spillets slutning</h2>
 <ul>
 <li>Spillet slutter efter runde 4. Flest point vinder.</li>
 <li>Lige point: flest kontrollerede felter vinder. Er det stadig lige: flest brikker på brættet. Er det stadig lige: delt sejr.</li>
 </ul>
 
+<div data-fig="final"></div>
 <h2>9. Spil med 3</h2>
 <ul>
 <li>Vælg 3 fraktioner. Den fjerde fraktions brikker og hjemfelt bruges ikke. Alle 32 kort blandes stadig, og hver spiller får 8.</li>
@@ -126,5 +145,9 @@
 <h2>10. Åben forhandling</h2>
 <p>Aftaler mellem spillere er tilladt og aldrig bindende. Computerspillerne forhandler ikke.</p>
 </main>
+<script src="js/constants.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/view.js"></script>
+<script src="js/regler-figs.js"></script>
 </body>
 </html>
