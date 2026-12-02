@@ -8,9 +8,16 @@
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const fg = (f) => (f === 'Y' ? '#1A1A1A' : '#FFFFFF');
   const radius = (F) => (F.type === 'krone' ? 68 : F.type === 'citadel' ? 52 : 45);
+  const IMG = S.IMG || 'img/';
+  S.IMG = IMG;
+  // Skjoldform (brikker og pladser). SHIELD_BB er samme form i enheder 0-1.
+  const SHIELD_BB = 'M0.02,0.02 H0.98 V0.44 C0.98,0.72 0.78,0.9 0.5,1 C0.22,0.9 0.02,0.72 0.02,0.44 Z';
+  const shieldD = (x, y, w, h) => `M${(x + w * 0.02).toFixed(1)},${(y + h * 0.02).toFixed(1)}H${(x + w * 0.98).toFixed(1)}V${(y + h * 0.44).toFixed(1)}`
+    + `C${(x + w * 0.98).toFixed(1)},${(y + h * 0.72).toFixed(1)} ${(x + w * 0.78).toFixed(1)},${(y + h * 0.9).toFixed(1)} ${(x + w / 2).toFixed(1)},${(y + h).toFixed(1)}`
+    + `C${(x + w * 0.22).toFixed(1)},${(y + h * 0.9).toFixed(1)} ${(x + w * 0.02).toFixed(1)},${(y + h * 0.72).toFixed(1)} ${(x + w * 0.02).toFixed(1)},${(y + h * 0.44).toFixed(1)}Z`;
 
   const View = {
-    esc, fg,
+    esc, fg, _n: 0, IMG,
 
     symShape(f, cx, cy, r, color, stroke) {
       const st = stroke ? ` stroke="${stroke}" stroke-width="1.5"` : '';
@@ -43,12 +50,14 @@
       if (o.crop) {
         let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
         for (const i of o.crop) {
-          const F = S.FIELDS[i], R = radius(F) + 14;
-          x0 = Math.min(x0, F.x - R); x1 = Math.max(x1, F.x + R); y0 = Math.min(y0, F.y - R); y1 = Math.max(y1, F.y + R);
+          const F = S.FIELDS[i], R = radius(F) + 14, Rb = radius(F) + 16;
+          x0 = Math.min(x0, F.x - R); x1 = Math.max(x1, F.x + R); y0 = Math.min(y0, F.y - R); y1 = Math.max(y1, F.y + Rb);
         }
         vb = `${x0} ${y0} ${x1 - x0} ${y1 - y0}`;
       }
-      let h = `<svg viewBox="${vb}" role="${o.interactive ? 'group' : 'img'}" aria-label="${esc(o.aria || 'Spillebræt med 13 felter')}">`;
+      const uid = 'b' + (++View._n) + '-';
+      let h = `<svg viewBox="${vb}" role="${o.interactive ? 'group' : 'img'}" aria-label="${esc(o.aria || 'Spillebræt med 13 felter')}">`
+        + `<defs><clipPath id="${uid}sh" clipPathUnits="objectBoundingBox"><path d="${SHIELD_BB}"/></clipPath></defs>`;
       if (o.edges !== false) {
         for (const cls of ['path-out', 'path-in']) {
           for (const [a, b] of S.EDGES) {
@@ -65,37 +74,52 @@
         if (legal.has(i)) cls.push('legal');
         if (sel.has(i)) cls.push('sel');
         if (last.has(i)) cls.push('last');
-        const fill = F.type === 'krone' ? '#F3E6B8' : F.type === 'citadel' ? '#E2DBC9' : '#FFFFFF';
-        const stroke = ctl ? S.FINFO[ctl].color : '#1A1A1A';
         let label = `${F.n}, ${F.pts} point, symbol ${F.sym === '*' ? 'alle' : N(F.sym)}`;
         const parts = g.factions.filter((f) => g.cnt(i, f) > 0).map((f) => `${g.cnt(i, f)} ${S.FINFO[f].adj}`);
         label += parts.length ? ', ' + parts.join(', ') : ', tomt';
         if (o.interactive) h += `<g class="${cls.join(' ')}" data-cell="${i}" role="button" aria-label="${esc(label)}"${legal.has(i) ? ' tabindex="0"' : ''}>`;
         else h += `<g class="${cls.join(' ')}">`;
         h += `<title>${esc(label)}</title><circle cx="${F.x}" cy="${F.y}" r="${R + 5}" class="halo"/>`;
-        h += `<circle cx="${F.x}" cy="${F.y}" r="${R}" fill="${fill}" stroke="${stroke}" stroke-width="${ctl ? 6 : 3}" class="body"/>`;
-        if (F.type === 'hjem') h += `<circle cx="${F.x}" cy="${F.y}" r="${R - 3}" fill="${S.FINFO[F.home].color}" opacity=".2"/>`;
-        const sy = F.y - R * 0.6;
-        h += this.symShape(F.sym, F.x - 12, sy, 9, F.sym === '*' ? '' : S.FINFO[F.sym].color, '#1A1A1A');
-        h += `<text x="${F.x + 14}" y="${sy + 5}" class="pt">${F.pts}p</text>`;
-        const cols = F.cap === 6 ? 3 : F.cap === 4 ? 2 : 3, rows = Math.ceil(F.cap / cols);
-        const sp = 27, y0 = F.y + 6 - ((rows - 1) * sp) / 2 + (rows === 1 ? 4 : 0);
+        const cid = `${uid}c${i}`;
         const toks = [];
         for (const f of g.factions) for (let k = 0; k < g.cnt(i, f); k++) toks.push(f);
         const crossAt = new Set();
         for (const c of (o.cross || [])) if (c.cell === i) crossAt.add(toks.indexOf(c.f));
-        for (let k = 0; k < F.cap; k++) {
-          const r = Math.floor(k / cols), c = k % cols;
-          const inRow = Math.min(cols, F.cap - r * cols);
-          const cx = F.x + (c - (inRow - 1) / 2) * sp, cy = y0 + r * sp;
+        const spots = [];
+        if (F.type === 'krone') {
+          // Kongeparret i midten, en guldring med 6 pladser rundt om
+          const rin = R - 28, big = rin / 0.46;
+          h += `<clipPath id="${cid}"><circle cx="${F.x}" cy="${F.y}" r="${rin}"/></clipPath>`;
+          h += `<circle cx="${F.x}" cy="${F.y}" r="${R - 14}" class="gold-ring"/><circle cx="${F.x}" cy="${F.y}" r="${R - 3}" class="gold-line"/><circle cx="${F.x}" cy="${F.y}" r="${rin + 3}" class="gold-line"/>`;
+          h += `<image href="${IMG}field-krone.webp" x="${F.x - big}" y="${F.y - big - 4}" width="${2 * big}" height="${2 * big}" clip-path="url(#${cid})" preserveAspectRatio="xMidYMid slice"/>`;
+          h += `<circle cx="${F.x}" cy="${F.y}" r="${rin}" class="ink-ring"/>`;
+          for (let k = 0; k < F.cap; k++) { const a = (k * 60) * Math.PI / 180; spots.push([F.x + (R - 14) * Math.cos(a), F.y + (R - 14) * Math.sin(a), 20]); }
+        } else {
+          const art = F.type === 'grænse' ? 'graense' : F.type;
+          h += `<clipPath id="${cid}"><circle cx="${F.x}" cy="${F.y}" r="${R}"/></clipPath>`;
+          h += `<image href="${IMG}field-${art}.webp" x="${F.x - R}" y="${F.y - R}" width="${2 * R}" height="${2 * R}" clip-path="url(#${cid})" preserveAspectRatio="xMidYMid slice"/>`;
+          h += `<rect x="${F.x - R}" y="${F.y + R * 0.12}" width="${2 * R}" height="${R}" class="plate" clip-path="url(#${cid})"/>`;
+          const w = F.cap === 4 ? 19 : 21, sp = F.cap === 4 ? 22 : 26, cy = F.y + R * 0.5;
+          for (let k = 0; k < F.cap; k++) spots.push([F.x + (k - (F.cap - 1) / 2) * sp, cy, w]);
+          if (F.type === 'hjem') h += `<image href="${IMG}arms-${F.home}.webp" x="${F.x - 9}" y="${F.y - R - 7}" width="18" height="21" preserveAspectRatio="xMidYMid meet" class="home-arms"/>`;
+        }
+        h += `<circle cx="${F.x}" cy="${F.y}" r="${R}" fill="none" stroke="${ctl ? S.FINFO[ctl].color : '#4A3520'}" stroke-width="${ctl ? 6 : 2.5}" class="body"/>`;
+        spots.forEach(([cx, cy, w], k) => {
+          const hh = w * 1.16, x = cx - w / 2, y = cy - hh / 2;
           if (toks[k]) {
             const f = toks[k];
-            h += `<circle cx="${cx}" cy="${cy}" r="12" fill="${S.FINFO[f].color}" stroke="#1A1A1A" stroke-width="2"/>${this.symShape(f, cx, cy, 5, fg(f))}`;
-            if (crossAt.has(k)) h += `<path d="M${cx - 15} ${cy - 15}L${cx + 15} ${cy + 15}M${cx + 15} ${cy - 15}L${cx - 15} ${cy + 15}" class="xmark"/>`;
+            h += `<image href="${IMG}piece-${f}.webp" x="${x}" y="${y}" width="${w}" height="${hh}" clip-path="url(#${uid}sh)" preserveAspectRatio="none"/>`
+              + `<path d="${shieldD(x, y, w, hh)}" class="piece-edge"/><path d="${shieldD(x, y, w, hh)}" class="piece-col" stroke="${S.FINFO[f].color}"/>`;
+            if (crossAt.has(k)) h += `<path d="M${cx - 14} ${cy - 14}L${cx + 14} ${cy + 14}M${cx + 14} ${cy - 14}L${cx - 14} ${cy + 14}" class="xmark"/>`;
           } else {
-            h += `<circle cx="${cx}" cy="${cy}" r="11" class="slot"/>`;
+            h += `<path d="${shieldD(x, y, w, hh)}" class="slot"/>`;
           }
-        }
+        });
+        // Banner under feltet: symbolet, der aktiverer feltet, og pointtallet
+        const bw = F.type === 'krone' ? 62 : 54, by = F.y + R + 1;
+        h += `<path d="M${F.x - bw / 2 - 7} ${by - 7}L${F.x - bw / 2} ${by - 10}H${F.x + bw / 2}L${F.x + bw / 2 + 7} ${by - 7}L${F.x + bw / 2} ${by + 1}L${F.x + bw / 2} ${by + 10}H${F.x - bw / 2}L${F.x - bw / 2} ${by + 1}Z" class="banner"/>`;
+        h += this.symShape(F.sym, F.x - 11, by, 6.5, F.sym === '*' ? '' : S.FINFO[F.sym].color, '#1A1A1A');
+        h += `<text x="${F.x + 8}" y="${by + 6}" text-anchor="middle" class="pt">${F.pts}</text>`;
         h += '</g>';
       }
       for (const ar of (o.arrows || [])) {
@@ -122,10 +146,11 @@
       const f = card.sym;
       const col = f ? S.FINFO[f].color : '#5A1414';
       return `<button class="card${extra || ''}" style="--c:${col};--fg:${f ? fg(f) : '#FFF'}" ${attrs || ''} title="${esc(f ? S.cardText(card) : '')}">
-        <span class="card-band">${f ? S.sym(f, 14, fg(f)) : ''}<span>${f ? N(f) : 'Blodhævn'}</span></span>
-        <span class="card-icon">${S.icon(card.type, 30, '#1A1A1A', 1.8)}</span>
+        <span class="card-band">${f ? S.sym(f, 13, fg(f)) : ''}<span>${f ? N(f) : 'Blodhævn'}</span></span>
+        <span class="card-art"><img src="${IMG}motif-${card.type}.webp" alt="" loading="lazy">${f ? `<img class="card-arms" src="${IMG}arms-${f}.webp" alt="">` : ''}</span>
         <span class="card-name">${card.type === 'ALLY' ? 'Alliance&shy;stød' : S.TYPES[card.type]}</span></button>`;
     },
+    arms(f, size) { return `<img class="arms" src="${IMG}arms-${f}.webp" alt="" width="${size}" height="${Math.round(size * 1.17)}">`; },
   };
 
   S.View = View;

@@ -20,17 +20,19 @@
   <main>
     <section id="setup" class="setup">
       <form id="setup-form" class="panel">
+        <div class="hero"><img src="img/battle.webp" alt="Riddere i kamp, malet som et middelalderligt kalkmaleri" width="1400" height="1050"></div>
         <h1>SPLID</h1>
+        <p class="subtitle">Borgerkrigen 1286–1340</p>
         <p class="muted">Du spiller mod computeren. 4 runder. Flest point vinder. Kampen står om Kronen i midten og om feltet ved siden af.</p>
 
         <fieldset>
           <legend>Din fraktion</legend>
           <div class="choices">
             <label><input type="radio" name="faction" value="random"> Tilfældig</label>
-            <label><input type="radio" name="faction" value="Y"> <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,3 22,20 2,20" fill="#D29A00"/></svg> Gul</label>
-            <label><input type="radio" name="faction" value="B"> <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#2563B0"/></svg> Blå</label>
-            <label><input type="radio" name="faction" value="R"> <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" fill="#C8352E"/></svg> Rød</label>
-            <label><input type="radio" name="faction" value="G"> <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4.5L19.5 19.5M19.5 4.5L4.5 19.5" stroke="#2E8B57" stroke-width="5" stroke-linecap="round"/></svg> Grøn</label>
+            <label><input type="radio" name="faction" value="Y"> <img class="arms" src="img/arms-Y.webp" alt="" width="18" height="21"> <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,3 22,20 2,20" fill="#D59A1E"/></svg> Gul</label>
+            <label><input type="radio" name="faction" value="B"> <img class="arms" src="img/arms-B.webp" alt="" width="18" height="21"> <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#2C64A8"/></svg> Blå</label>
+            <label><input type="radio" name="faction" value="R"> <img class="arms" src="img/arms-R.webp" alt="" width="18" height="21"> <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" fill="#B5372B"/></svg> Rød</label>
+            <label><input type="radio" name="faction" value="G"> <img class="arms" src="img/arms-G.webp" alt="" width="18" height="21"> <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4.5L19.5 19.5M19.5 4.5L4.5 19.5" stroke="#2F7F5E" stroke-width="5" stroke-linecap="round"/></svg> Grøn</label>
           </div>
         </fieldset>
 
@@ -71,7 +73,7 @@
         <div class="board-col">
           <div id="hint" class="hint" hidden></div>
           <div id="board" class="board" aria-label="Spillebræt"></div>
-          <p class="legend">Symbolet i hvert felt er det kort, der virker der. Kronen (stjernen) virker for alle kort. Tallet er felternes point pr. runde. Tomme cirkler er pladser. En ring i fraktionens farve viser, hvem der kontrollerer feltet.</p>
+          <p class="legend">Symbolet i hvert felt er det kort, der virker der. Kronen (stjernen) virker for alle kort. Tallet er felternes point pr. runde. Tomme skjolde er pladser. En ring i fraktionens farve viser, hvem der kontrollerer feltet.</p>
           <div id="offer" class="offer" hidden></div>
         </div>
         <div class="side-col">

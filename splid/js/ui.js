@@ -120,13 +120,13 @@
         const pos = g.order.indexOf(f) + 1;
         const me = f === this.human;
         return `<div class="player${g.current === f ? ' active' : ''}${me ? ' me' : ''}" style="--c:${S.FINFO[f].color}">
-          <div class="pl-head">${S.sym(f, 16, S.FINFO[f].color)}<b>${me ? 'Dig' : N(f)}</b>${crown === f ? '<span class="crown" title="Kontrollerer Kronen">♛</span>' : ''}<span class="pl-pos" title="Plads i turordenen">${pos}.</span></div>
+          <div class="pl-head">${S.View.arms(f, 18)}${S.sym(f, 14, S.FINFO[f].color)}<b>${me ? 'Dig' : N(f)}</b>${crown === f ? '<span class="crown" title="Kontrollerer Kronen">♛</span>' : ''}<span class="pl-pos" title="Plads i turordenen">${pos}.</span></div>
           <div class="pl-score"><span>${p.score}</span><small title="Point du får nu, hvis runden sluttede">+${now[f]}</small></div>
           <div class="pl-stats">
             <span title="Brikker i puljen">${S.icon('POOL', 14)}${p.pool}</span>
-            <span title="Blodhævnsmarkører">${S.icon('BH', 14, '#8C1C1C')}${p.markers}</span>
-            <span class="pl-cards" title="Kort på hånden">${p.hand.length} kort</span>
-            ${p.ally ? `<span title="Allieret med ${N(p.ally)}">${S.icon('LINK', 14)}${S.sym(p.ally, 12, S.FINFO[p.ally].color)}</span>` : ''}
+            <span title="Blodhævnsmarkører"><img src="${S.IMG}seal.webp" alt="">${p.markers}</span>
+            <span class="pl-cards" title="Kort på hånden"><img src="${S.IMG}back.webp" alt="">${p.hand.length} kort</span>
+            ${p.ally ? `<span title="Allieret med ${N(p.ally)}"><img src="${S.IMG}ally.webp" alt="">${S.sym(p.ally, 12, S.FINFO[p.ally].color)}</span>` : ''}
           </div></div>`;
       }).join('');
     },

@@ -1,5 +1,5 @@
 /* SPLID – regelsidens illustrationer */
-.fig { margin: 14px 0 22px; background: #FBFAF6; border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+.fig { margin: 14px 0 22px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
 .fig-title { font-family: var(--head); font-weight: 700; font-size: 20px; margin-bottom: 10px; }
 .fig-lead { margin: 0 0 10px; }
 .fig-row { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; }
@@ -16,7 +16,7 @@
   .fig-next::after { left: 50%; right: auto; top: auto; bottom: 0; border: 7px solid transparent; border-top: 10px solid var(--ink); border-bottom: 0; transform: translateX(-50%); }
 }
 .fig-row.no-arrows { gap: 14px; }
-.fb { width: 100%; max-width: 360px; margin: 0 auto; background: #E9E3D2; border-radius: var(--radius); padding: 4px; }
+.fb { width: 100%; max-width: 360px; margin: 0 auto; }
 .fb svg { display: block; width: 100%; height: auto; max-height: 340px; }
 .fig-wide { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
 .fig-wide .fb { max-width: 460px; }

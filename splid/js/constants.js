@@ -45,10 +45,10 @@
   void T;
 
   S.FINFO = {
-    Y: { name: 'Gul', adj: 'gul', color: '#D29A00', dark: '#8A6500' },
-    B: { name: 'Blå', adj: 'blå', color: '#2563B0', dark: '#1A447A' },
-    G: { name: 'Grøn', adj: 'grøn', color: '#2E8B57', dark: '#1F5F3B' },
-    R: { name: 'Rød', adj: 'rød', color: '#C8352E', dark: '#8C241F' },
+    Y: { name: 'Gul', adj: 'gul', color: '#D59A1E', dark: '#8A6500' },
+    B: { name: 'Blå', adj: 'blå', color: '#2C64A8', dark: '#1A447A' },
+    G: { name: 'Grøn', adj: 'grøn', color: '#2F7F5E', dark: '#1F5F3B' },
+    R: { name: 'Rød', adj: 'rød', color: '#B5372B', dark: '#8C241F' },
   };
 
   S.TYPES = { ATK: 'Angreb', FORT: 'Befæst', MAN: 'Manøvre', ALLY: 'Alliancestød' };

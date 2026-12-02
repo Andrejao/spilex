@@ -61,3 +61,21 @@ Computeren planlægger ikke flere træk frem og bluffer ikke.
 ## Data
 
 Spillet gemmer kun dine indstillinger (fraktion, sværhedsgrad, tempo) i browserens lokale lager. Der er ingen cookies, ingen sporing og ingen eksterne skrifttyper eller scripts.
+
+## Grafik
+
+Grafikken ligger i `img/` og er klippet ud af André Højers egne illustrationer (WebP).
+
+| Fil | Bruges til |
+|---|---|
+| `field-krone/citadel/graense/hjem.webp` | Felternes medaljoner på brættet |
+| `piece-Y/B/G/R.webp` | Brikkerne (klippes til skjoldform i SVG) |
+| `arms-Y/B/G/R.webp` | Fraktionernes våbenskjolde (spillerpaneler, kort, hjemfelter) |
+| `motif-ATK/FORT/MAN/ALLY.webp` | Kortenes billeder |
+| `seal.webp`, `ally.webp`, `back.webp` | Blodhævn, alliance og kortbagside i spillerpanelerne |
+| `battle.webp` | Forsiden og regelsiden |
+| `frame.webp`, `parchment.webp` | Brættets ramme og papirbaggrunden |
+
+Skrifterne Cinzel og EB Garamond ligger i `fonts/` (SIL Open Font License, se `fonts/OFL-*.txt`) og hentes fra egen server, ikke fra Google.
+
+Brættet tegnes stadig af `view.js` ud fra spilmotoren. Billederne er kun baggrund: symbol, point og pladser tegnes ovenpå, så reglerne altid kan aflæses. Kronen har 6 pladser i guldringen, de andre felter har pladserne på en lys plade nederst i medaljonen.

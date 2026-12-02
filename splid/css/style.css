@@ -1,21 +1,26 @@
 /* SPLID – styling. Mobil først. */
+@font-face { font-family: "Cinzel"; src: url(../fonts/cinzel-latin-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "EB Garamond"; src: url(../fonts/eb-garamond-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "EB Garamond"; src: url(../fonts/eb-garamond-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "EB Garamond"; src: url(../fonts/eb-garamond-latin-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap; }
 :root {
-  --bg: #F4F1EA;
-  --paper: #FFFFFF;
-  --ink: #1A1A1A;
-  --muted: #5C5C5C;
-  --line: #D8D2C4;
-  --accent: #1F4E8C;
+  --bg: #EFE6D5;
+  --paper: #FBF6EA;
+  --ink: #1E1B18;
+  --muted: #5E5243;
+  --line: #D8C7A8;
+  --accent: #264B73;
+  --brown: #4A3520;
   --legal: #8A3FFC;
   --sel: #E07B00;
   --target: #C8352E;
   --radius: 10px;
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --head: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font: "EB Garamond", Georgia, "Times New Roman", serif;
+  --head: "Cinzel", "Trajan Pro", Georgia, serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.45; }
+body { background: var(--bg) url(../img/parchment.webp) center / cover fixed; color: var(--ink); font-family: var(--font); font-size: 17px; line-height: 1.45; }
 [hidden] { display: none !important; }
 a { color: var(--accent); }
 h1, h2, h3 { font-family: var(--head); line-height: 1.1; }
@@ -23,15 +28,15 @@ h1, h2, h3 { font-family: var(--head); line-height: 1.1; }
 .small { font-size: 14px; }
 
 /* topbar */
-.topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: var(--ink); color: #fff; }
+.topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: #2A1E14; color: #F3E9D2; border-bottom: 3px solid #B8892A; }
 .logo { font-family: var(--head); font-weight: 700; font-size: 24px; letter-spacing: 2px; }
 .status { flex: 1; font-size: 14px; opacity: .9; }
 .nav { display: flex; align-items: center; gap: 12px; }
 .nav a { color: #fff; font-size: 14px; }
 
 /* knapper */
-.btn { appearance: none; border: 2px solid var(--ink); background: var(--ink); color: #fff; border-radius: 8px; padding: 10px 14px; font: inherit; font-weight: 600; cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; }
-.btn:hover { background: #333; }
+.btn { appearance: none; border: 2px solid var(--brown); background: var(--brown); color: #fff; border-radius: 8px; padding: 10px 14px; font: inherit; font-weight: 600; cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; }
+.btn:hover { background: #2A1E14; }
 .btn.ghost { background: transparent; color: var(--ink); }
 .btn.ghost:hover { background: rgba(0,0,0,.06); }
 .topbar .btn.ghost { color: #fff; border-color: #fff; }
@@ -63,9 +68,9 @@ legend { font-weight: 700; margin-bottom: 6px; }
   .pl-cards { display: none !important; }
   .game { padding: 8px; }
 }
-.player { background: var(--paper); border-radius: var(--radius); padding: 8px 10px; border-top: 5px solid var(--c); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.player { background: var(--paper) url(../img/parchment.webp) center / cover; border-radius: var(--radius); padding: 8px 10px; border-top: 5px solid var(--c); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
 .player.active { box-shadow: 0 0 0 3px var(--c); }
-.player.me { background: #FFFDF6; }
+.player.me { box-shadow: inset 0 0 0 2px #B8892A; }
 .pl-head { display: flex; align-items: center; gap: 6px; font-size: 15px; }
 .pl-pos { margin-left: auto; color: var(--muted); font-size: 13px; }
 .pl-score { display: flex; align-items: baseline; gap: 8px; font-family: var(--head); font-size: 32px; font-weight: 700; line-height: 1.1; }
@@ -78,19 +83,29 @@ legend { font-weight: 700; margin-bottom: 6px; }
 .hint { max-width: 600px; } .offer { max-width: 600px; }
 
 /* bræt */
-.board { width: 100%; max-width: 600px; margin: 0 auto; background: #E9E3D2; border-radius: var(--radius); padding: 4px; }
+.board, .fb { background: #EFE6D5 url(../img/parchment.webp) center / cover; border: 12px solid transparent; border-image: url(../img/frame.webp) 88 round; border-radius: 0; padding: 2px; box-shadow: 0 2px 8px rgba(60,40,20,.25); }
+.board { width: 100%; max-width: 600px; margin: 0 auto; }
 .board svg { display: block; width: 100%; height: auto; }
-.path-out { stroke: #1A1A1A; stroke-width: 12; stroke-linecap: round; }
-.path-in { stroke: #CDBF9A; stroke-width: 7; stroke-linecap: round; }
+.path-out { stroke: #6B5537; stroke-width: 15; stroke-linecap: round; }
+.path-in { stroke: #D9C9A3; stroke-width: 10; stroke-linecap: round; stroke-dasharray: 9 3; }
+.node image { pointer-events: none; }
+.node .plate { fill: #F6EEDC; opacity: .86; }
+.node .gold-ring { fill: none; stroke: #C99A2E; stroke-width: 28; }
+.node .gold-line { fill: none; stroke: #8A6500; stroke-width: 1.2; opacity: .8; }
+.node .ink-ring { fill: none; stroke: #4A3520; stroke-width: 2; }
+.node .banner { fill: #F3E9D2; stroke: #4A3520; stroke-width: 1.6; stroke-linejoin: round; }
+.node .piece-edge { fill: none; stroke: #1E1B18; stroke-width: 4; }
+.node .piece-col { fill: none; stroke-width: 2.2; }
+.node .home-arms { filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
 .node { cursor: default; }
 .node .halo { fill: none; stroke: none; }
-.node .pt { font: 700 15px var(--head); fill: #1A1A1A; }
-.node .slot { fill: none; stroke: #9C927A; stroke-width: 1.5; stroke-dasharray: 3 3; }
+.node .pt { font: 700 15px var(--head); fill: #1E1B18; }
+.node .slot { fill: rgba(255,250,235,.55); stroke: #7A6545; stroke-width: 1.4; stroke-dasharray: 3 2; }
 .node:focus { outline: none; }
 .node.legal { cursor: pointer; }
 .node.legal .halo { stroke: var(--legal); stroke-width: 6; animation: pulse 1.4s ease-in-out infinite; }
 .node.sel .halo { stroke: var(--sel); stroke-width: 6; }
-.node.last .body { filter: drop-shadow(0 0 6px #FFC800); }
+.node.last .body { filter: drop-shadow(0 0 7px #FFC800) drop-shadow(0 0 3px #FFC800); }
 .node:focus-visible .halo { stroke: var(--sel); stroke-width: 6; }
 @keyframes pulse { 50% { stroke-width: 10; } }
 @media (prefers-reduced-motion: reduce) { .node.legal .halo { animation: none; } }
@@ -106,19 +121,23 @@ legend { font-weight: 700; margin-bottom: 6px; }
 /* kort */
 .hand-title { font-size: 20px; margin: 14px 0 6px; }
 .hand { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.card { appearance: none; font: inherit; color: var(--ink); background: var(--paper); border: 3px solid var(--c); border-radius: 8px; padding: 0 0 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; min-height: 96px; overflow: hidden; width: 100%; }
+.card { appearance: none; font: inherit; color: var(--ink); background: #F6EEDC url(../img/parchment.webp) center / cover; border: 3px solid var(--c); border-radius: 8px; padding: 0 0 5px; box-shadow: inset 0 0 0 1px #4A3520, 0 1px 3px rgba(60,40,20,.25); display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; min-height: 96px; overflow: hidden; width: 100%; }
 .card:disabled { cursor: default; }
 .hand .card:disabled { opacity: .85; }
 .card-band { width: 100%; background: var(--c); color: var(--fg); display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 12px; font-weight: 700; padding: 3px 2px; text-transform: uppercase; letter-spacing: .5px; }
-.card-icon { margin-top: 4px; }
-.card-name { font-family: var(--head); font-weight: 700; font-size: 16px; line-height: 1.05; text-align: center; padding: 0 2px; hyphens: manual; overflow-wrap: anywhere; }
+.card-art { position: relative; width: 100%; padding: 4px 4px 0; display: block; }
+.card-art img:first-child { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 30%; border-radius: 3px 3px 0 0; }
+.card-arms { position: absolute; top: 6px; left: 6px; width: 22%; max-width: 26px; height: auto; filter: drop-shadow(0 1px 1px rgba(0,0,0,.45)); }
+.arms { display: inline-block; vertical-align: middle; height: auto; filter: drop-shadow(0 1px 1px rgba(0,0,0,.3)); }
+.card-name { font-family: var(--head); font-weight: 700; font-size: 13px; letter-spacing: .3px; line-height: 1.05; text-align: center; padding: 0 2px; hyphens: manual; overflow-wrap: anywhere; }
 .hand-empty { grid-column: 1 / -1; margin: 0; }
 .hint { max-width: 520px; margin: 0 auto 8px; background: var(--sel); color: #1A1A1A; font-weight: 700; border-radius: var(--radius); padding: 8px 12px; scroll-margin-top: 60px; }
 .prompt { scroll-margin-top: 60px; }
 .card.selected { transform: translateY(-4px); box-shadow: 0 0 0 3px var(--sel); }
 .card.taken { box-shadow: 0 0 0 3px var(--ink); }
-.offer .card { width: 84px; min-height: 90px; }
-.card.big { width: 120px; min-height: 120px; }
+.offer .card { width: 92px; min-height: 90px; }
+.card.big { width: 130px; min-height: 120px; }
+.card.big .card-name { font-size: 15px; }
 .pick { display: flex; gap: 12px; flex-wrap: wrap; }
 .pick > div { display: flex; flex-direction: column; gap: 6px; max-width: 160px; font-size: 13px; color: var(--muted); }
 
@@ -154,3 +173,12 @@ legend { font-weight: 700; margin-bottom: 6px; }
 .tag circle { fill: #1A1A1A; stroke: #fff; stroke-width: 2; }
 .tag text { font: 700 18px var(--head); fill: #fff; }
 .xmark { stroke: var(--target); stroke-width: 6; stroke-linecap: round; }
+
+/* opsætning: forsideillustration og pile */
+.hero { margin: -20px -20px 12px; border-radius: var(--radius) var(--radius) 0 0; overflow: hidden; }
+.hero img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.subtitle { margin: 2px 0 8px; font-family: var(--head); font-size: 15px; letter-spacing: 1px; color: var(--muted); }
+.panel { background: var(--paper) url(../img/parchment.webp) center / cover; border: 1px solid var(--line); }
+.choices label { background: rgba(255,252,243,.8); }
+.pl-stats img { width: 16px; height: 16px; }
+.pl-cards img { width: 11px; height: 16px; border-radius: 2px; }

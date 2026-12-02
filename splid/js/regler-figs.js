@@ -79,7 +79,7 @@
     const one = (m, cap) => step('', board(mk(m), { cells: [0], edges: false, crop: [0], aria: cap }), cap);
     return title('Kontrol: ringen viser, hvem der kontrollerer feltet') + row([
       one({ Y: 2, B: 1 }, 'Gul 2, Blå 1: Gul kontrollerer. Ringen er gul.'),
-      one({ Y: 1, B: 1 }, 'Gul 1, Blå 1: lige. Ingen kontrollerer. Ringen er sort.'),
+      one({ Y: 1, B: 1 }, 'Gul 1, Blå 1: lige. Ingen kontrollerer. Ringen er brun.'),
       one({ Y: 2, B: 2, R: 1 }, 'Gul 2, Blå 2, Rød 1: Gul og Blå står lige højest. Ingen kontrollerer.'),
     ], false);
   };
